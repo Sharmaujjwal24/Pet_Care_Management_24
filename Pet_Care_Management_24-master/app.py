@@ -26,7 +26,10 @@ app.config.update(
 )
 
 # Database configuration
-DATABASE = os.environ.get(\n    'DATABASE_PATH',\n    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'petcare.db')\n)
+DATABASE = os.environ.get(
+    'DATABASE_PATH',
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'petcare.db')
+)
 
 # ==================== DATABASE FUNCTIONS ====================
 
