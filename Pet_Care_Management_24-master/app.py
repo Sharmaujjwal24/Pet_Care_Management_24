@@ -11,10 +11,22 @@ from functools import wraps
 
 # Initialize Flask app
 app = Flask(__name__)
-app.secret_key = 'your_secret_key_change_this_in_production'
+# Use a deployment-provided secret in production; never commit real secrets.
+_secret_key = os.environ.get('SECRET_KEY')
+if not _secret_key:
+    if os.environ.get('RENDER'):
+        raise RuntimeError("Set SECRET_KEY in the Render environment before starting the service.")
+    _secret_key = os.urandom(32)
+
+app.secret_key = _secret_key
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+    SESSION_COOKIE_SECURE=bool(os.environ.get('RENDER'))
+)
 
 # Database configuration
-DATABASE = 'petcare.db'
+DATABASE = os.environ.get(\n    'DATABASE_PATH',\n    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'petcare.db')\n)
 
 # ==================== DATABASE FUNCTIONS ====================
 
@@ -83,43 +95,9 @@ def init_db():
     conn.commit()
     conn.close()
 
-def create_default_admin():
-    """
-    Create default admin user if it doesn't already exist
-    Admin Credentials: username=admin, password=Admin@2026
-    """
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    
-    try:
-        # Check if admin already exists
-        cursor.execute('SELECT * FROM users WHERE username = ?', ('admin',))
-        admin_exists = cursor.fetchone()
-        
-        if not admin_exists:
-            # Create admin user with hashed password
-            admin_password = generate_password_hash('Admin@2026')
-            cursor.execute(
-                'INSERT INTO users (username, email, password, is_admin) VALUES (?, ?, ?, ?)',
-                ('admin', 'admin@petcareapp.com', admin_password, 1)
-            )
-            conn.commit()
-            print('\n' + '='*70)
-            print('✅ ADMIN USER CREATED SUCCESSFULLY')
-            print('='*70)
-            print('📧 Username: admin')
-            print('🔐 Password: Admin@2026')
-            print('📨 Email: admin@petcareapp.com')
-            print('⚙️ Access: Full Admin Privileges')
-            print('='*70 + '\n')
-        else:
-            print('\n✅ Admin user already exists\n')
-    
-    except Exception as e:
-        print(f'\n❌ Error creating admin: {str(e)}\n')
-    
-    finally:
-        conn.close()
+# Initialize tables when the WSGI server imports this module (e.g. Gunicorn).
+# The database directory must be writable by the running service.
+init_db()
 
 # ==================== AUTHENTICATION ROUTES ====================
 
@@ -645,14 +623,9 @@ def internal_error(error):
 # ==================== APPLICATION STARTUP ====================
 
 if __name__ == '__main__':
-    # Initialize database if it doesn't exist
-    if not os.path.exists(DATABASE):
-        init_db()
-        print("📦 Database initialized!")
-    
-    # Create default admin user
-    create_default_admin()
-    
-    # Run Flask development server
-    # For production, use a proper WSGI server like Gunicorn
-    app.run(debug=True, host='localhost', port=5000)
+    # Local development only. Production runs through Gunicorn.
+    app.run(
+        debug=os.environ.get('FLASK_DEBUG') == '1',
+        host='0.0.0.0',
+        port=int(os.environ.get('PORT', 5000))
+    )
