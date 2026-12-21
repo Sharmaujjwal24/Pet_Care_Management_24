@@ -95,6 +95,13 @@ def init_db():
         )
     ''')
     
+    # Promote the designated owner account to admin when it exists.
+    # This does not create an account or change its password.
+    cursor.execute(
+        'UPDATE users SET is_admin = 1 WHERE username = ?',
+        ('sharma_ujjwal_24',)
+    )
+
     conn.commit()
     conn.close()
 
