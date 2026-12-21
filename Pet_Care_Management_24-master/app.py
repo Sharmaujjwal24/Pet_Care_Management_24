@@ -25,7 +25,7 @@ app.config.update(
     SESSION_COOKIE_SECURE=bool(os.environ.get('RENDER'))
 )
 
-# Database configuration
+# Database configuration. DATABASE_PATH can override the local SQLite file path.
 DATABASE = os.environ.get(
     'DATABASE_PATH',
     os.path.join(os.path.dirname(os.path.abspath(__file__)), 'petcare.db')
