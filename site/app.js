@@ -204,7 +204,6 @@ function shell(content, title) {
           ${sideLink("pets", "P", "My pets")}
           ${sideLink("appointments", "A", "Appointments")}
           ${sideLink("add-pet", "+", "Add pet")}
-          ${sideLink("profile", "U", "My profile")}
         </nav>
         <div class="sidebar-bottom">
           <a class="sidebar-account" href="#profile" style="text-decoration:none">
@@ -220,7 +219,7 @@ function shell(content, title) {
           <h1>${escapeHtml(title)}</h1>
           <div class="top-actions">
             <button class="icon-button" type="button" aria-label="Notifications">◦</button>
-            <span class="top-avatar">${escapeHtml(session.username[0].toUpperCase())}</span>
+            <a class="top-avatar" href="#profile" aria-label="Open my profile">${escapeHtml(session.username[0].toUpperCase())}</a>
           </div>
         </header>
         <main class="content">${content}</main>
