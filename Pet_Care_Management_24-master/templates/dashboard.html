@@ -4,29 +4,38 @@
 
 {% block content %}
 <div class="dashboard">
-    <h2>Welcome, {{ username }}!</h2>
+    <header class="dashboard-header">
+        <div>
+            <p class="page-kicker">Pet Care Dashboard</p>
+            <h2>Welcome back, {{ username }}</h2>
+            <p class="header-copy">Manage your pets, appointments, and care plans.</p>
+        </div>
+        <a href="{{ url_for('book_appointment') }}" class="hero-action">Book appointment</a>
+    </header>
     
-    <!-- Dashboard Overview -->
     <div class="overview-cards">
         <div class="card">
-            <h3>🐾 Total Pets</h3>
-            <p class="card-number">{{ pets|length }}</p>
+            <span class="card-icon">P</span>
+            <div><p class="card-label">Registered pets</p><p class="card-number">{{ pets|length }}</p></div>
         </div>
         <div class="card">
-            <h3>📅 Upcoming Appointments</h3>
-            <p class="card-number">{{ appointments|selectattr('status', 'equalto', 'pending')|list|length }}</p>
+            <span class="card-icon">A</span>
+            <div><p class="card-label">Upcoming appointments</p><p class="card-number">{{ appointments|selectattr('status', 'equalto', 'pending')|list|length }}</p></div>
         </div>
         <div class="card">
-            <h3>✅ Approved Appointments</h3>
-            <p class="card-number">{{ appointments|selectattr('status', 'equalto', 'approved')|list|length }}</p>
+            <span class="card-icon">✓</span>
+            <div><p class="card-label">Approved appointments</p><p class="card-number">{{ appointments|selectattr('status', 'equalto', 'approved')|list|length }}</p></div>
         </div>
     </div>
 
     <!-- Pets Section -->
     <section class="dashboard-section">
         <div class="section-header">
-            <h3>🐶 Your Pets</h3>
-            <a href="{{ url_for('add_pet') }}" class="btn btn-primary btn-sm">+ Add Pet</a>
+            <div>
+                <p class="section-kicker">Pet Profiles</p>
+                <h3>Your pets</h3>
+            </div>
+            <a href="{{ url_for('add_pet') }}" class="btn btn-primary btn-sm">Add pet</a>
         </div>
 
         {% if pets %}
@@ -34,19 +43,21 @@
             {% for pet in pets %}
             <div class="pet-card">
                 <div class="pet-header">
-                    <h4>{{ pet['name'] }}</h4>
+                    <div class="pet-identity">
+                        <span class="pet-avatar">{% if pet['species'] == 'Dog' %}D{% elif pet['species'] == 'Cat' %}C{% elif pet['species'] == 'Bird' %}B{% else %}P{% endif %}</span>
+                        <div><h4>{{ pet['name'] }}</h4><p>{{ pet['breed'] }}</p></div>
+                    </div>
                     <span class="species-badge">{{ pet['species'] }}</span>
                 </div>
                 <div class="pet-details">
-                    <p><strong>Breed:</strong> {{ pet['breed'] }}</p>
                     {% if pet['age'] %}
-                    <p><strong>Age:</strong> {{ pet['age'] }} years</p>
+                    <span><small>Age</small>{{ pet['age'] }} years</span>
                     {% endif %}
                     {% if pet['weight'] %}
-                    <p><strong>Weight:</strong> {{ pet['weight'] }} kg</p>
+                    <span><small>Weight</small>{{ pet['weight'] }} kg</span>
                     {% endif %}
                     {% if pet['health_notes'] %}
-                    <p><strong>Health Notes:</strong> {{ pet['health_notes'] }}</p>
+                    <p class="health-note"><strong>Health notes</strong>{{ pet['health_notes'] }}</p>
                     {% endif %}
                 </div>
                 <div class="pet-actions">
@@ -68,8 +79,11 @@
     <!-- Appointments Section -->
     <section class="dashboard-section">
         <div class="section-header">
-            <h3>📅 Your Appointments</h3>
-            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-sm">+ Book Appointment</a>
+            <div>
+                <p class="section-kicker">Schedule</p>
+                <h3>Appointments</h3>
+            </div>
+            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-sm">Book appointment</a>
         </div>
 
         {% if appointments %}

@@ -8,6 +8,14 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Pet Care Management System loaded');
     initializeApp();
+    const navToggle = document.querySelector('.nav-toggle');
+    const navMenu = document.querySelector('.nav-menu');
+    if (navToggle && navMenu) {
+        navToggle.addEventListener('click', function() {
+            const open = navMenu.classList.toggle('open');
+            navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
 });
 
 // ==================== INITIALIZATION ====================
