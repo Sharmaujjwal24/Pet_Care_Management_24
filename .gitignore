@@ -31,3 +31,6 @@ Thumbs.db
 
 # Logs and generated files
 *.log
+
+# Local Netlify folder
+.netlify
