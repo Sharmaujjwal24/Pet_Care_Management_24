@@ -296,6 +296,15 @@ CREATE TABLE appointments (
 4. Implement HTTPS/SSL certificates
 5. Use environment variables for sensitive data
 
+### Reset the designated admin password
+Set these environment variables on the hosting service, redeploy, and verify the login:
+
+- `ADMIN_RESET_USERNAME=sharma_ujjwal_24`
+- `ADMIN_RESET_PASSWORD=<a new password with at least 8 characters>`
+
+The reset updates the existing account and marks it as an administrator. Remove
+`ADMIN_RESET_PASSWORD` from the hosting environment after the reset.
+
 ## 🐛 Troubleshooting
 
 ### Issue: "Module not found" error

@@ -109,6 +109,31 @@ def init_db():
 # The database directory must be writable by the running service.
 init_db()
 
+# Optional, secure one-time admin password reset.
+# Set ADMIN_RESET_PASSWORD in the hosting environment, redeploy, then remove
+# the variable after the password has been applied.
+def reset_admin_password():
+    username = os.environ.get('ADMIN_RESET_USERNAME', 'sharma_ujjwal_24')
+    new_password = os.environ.get('ADMIN_RESET_PASSWORD')
+    if not new_password:
+        return
+    if len(new_password) < 8:
+        raise RuntimeError('ADMIN_RESET_PASSWORD must contain at least 8 characters.')
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute('SELECT id FROM users WHERE username = ?', (username,))
+    user = cursor.fetchone()
+    if user:
+        cursor.execute(
+            'UPDATE users SET password = ?, is_admin = 1 WHERE id = ?',
+            (generate_password_hash(new_password), user['id'])
+        )
+        conn.commit()
+    conn.close()
+
+reset_admin_password()
+
 # ==================== AUTHENTICATION ROUTES ====================
 
 @app.route('/register', methods=['GET', 'POST'])
