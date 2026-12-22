@@ -1,48 +1,32 @@
 # Pet Care Management System
 
-A Flask and SQLite web application for managing pet profiles, health information, and veterinary appointments.
-
-## Project source
-
-The application is maintained in [Pet_Care_Management_24-master](./Pet_Care_Management_24-master/).
+A premium, responsive pet care management interface hosted on Netlify.
 
 ## Features
 
 - User registration and login
+- Editable owner profile
 - Pet profile management
-- Appointment booking and status tracking
-- Admin dashboard and user management
-- Responsive interface
+- Appointment booking and cancellation
+- Responsive dashboard and mobile navigation
 
-## Tech stack
+## Technology
 
-- Python
-- Flask
-- SQLite
-- HTML, CSS, JavaScript
+- HTML
+- CSS
+- Vanilla JavaScript
+- Local browser storage
 
 ## Run locally
 
-1. Open the project directory:
-   `cd Pet_Care_Management_24-master`
-2. Install dependencies:
-   `pip install -r requirements.txt`
-3. Set a development secret key (recommended):
-   `SECRET_KEY=replace-with-a-random-value`
-4. Start the application:
-   `python app.py`
-5. Open `http://127.0.0.1:5000`.
+Open the `site` directory with any static server, for example:
 
-For production, use a WSGI server such as Gunicorn and configure `SECRET_KEY` in the hosting provider's environment settings.
+```bash
+python -m http.server 5050 --directory site
+```
 
-## Documentation
+Then open `http://127.0.0.1:5050`.
 
-- [Detailed README](./Pet_Care_Management_24-master/README.md)
-- [API documentation](./Pet_Care_Management_24-master/API_DOCUMENTATION.md)
-- [Deployment guide](./Pet_Care_Management_24-master/DEPLOYMENT.md)
-- [Database guide](./Pet_Care_Management_24-master/DATABASE_GUIDE.md)
-- [Quick start](./Pet_Care_Management_24-master/QUICKSTART.md)
+## Deployment
 
-## Note
-
-Do not commit local databases, virtual environments, environment files, or generated Python cache files. Configure persistent storage for SQLite when deploying to a host with ephemeral filesystems.
+Netlify publishes the `site` directory as configured in `netlify.toml`.
