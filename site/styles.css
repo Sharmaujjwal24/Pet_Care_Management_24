@@ -768,6 +768,95 @@ th { color: #8792a1; background: #fafbfc; font-size: 11px; text-transform: upper
   font-weight: 700;
 }
 
+.profile-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.profile-summary {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 28px rgba(31,42,68,.035);
+}
+
+.profile-cover {
+  height: 112px;
+  background:
+    radial-gradient(circle at 82% 20%, rgba(255,255,255,.35), transparent 22%),
+    linear-gradient(135deg, #6f78dd, #4e56ab);
+}
+
+.profile-summary-body {
+  padding: 0 20px 20px;
+  text-align: center;
+}
+
+.profile-large-avatar {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  margin: -42px auto 12px;
+  border: 5px solid white;
+  border-radius: 26px;
+  background: #eef0ff;
+  color: var(--primary);
+  font-family: "Manrope", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(31,42,68,.10);
+}
+
+.profile-summary h3 {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  font-size: 18px;
+}
+
+.profile-summary > .profile-summary-body > p {
+  margin: 5px 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.profile-summary-meta {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+
+.profile-summary-meta span {
+  display: grid;
+  padding: 10px;
+  border-radius: 9px;
+  background: #f7f8fa;
+  color: #4d596b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.profile-summary-meta small {
+  margin-bottom: 3px;
+  color: #969fae;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.saved-label {
+  color: #8792a1;
+  font-size: 12px;
+}
+
+.auth-panel {
+  overflow-y: auto;
+}
+
 .mobile-menu { display: none; }
 
 @media (max-width: 980px) {
@@ -813,5 +902,6 @@ th { color: #8792a1; background: #fafbfc; font-size: 11px; text-transform: upper
   .dashboard-grid { grid-template-columns: 1fr; }
   .pets-grid { grid-template-columns: 1fr; }
   .form-row { grid-template-columns: 1fr; }
+  .profile-layout { grid-template-columns: 1fr; }
   .top-actions .icon-button { display: none; }
 }

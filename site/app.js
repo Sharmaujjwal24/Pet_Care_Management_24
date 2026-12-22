@@ -30,6 +30,7 @@ function route() {
   }
   if (page === "login") renderLogin();
   else if (page === "register") renderRegister();
+  else if (page === "profile") renderProfile();
   else if (page === "pets") renderPets();
   else if (page === "add-pet") renderAddPet();
   else if (page === "appointments") renderAppointments();
@@ -91,11 +92,33 @@ function renderRegister() {
     <div class="auth-card">
       <p class="auth-kicker">Create account</p>
       <h1>Join PetCare</h1>
-      <p class="auth-copy">Create a private workspace for your pets and appointments.</p>
+      <p class="auth-copy">Create your owner profile and pet care workspace.</p>
       <form class="form" id="registerForm">
-        <div class="field"><label for="username">Username</label><input id="username" name="username" required minlength="3" placeholder="Choose a username" /></div>
-        <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" required placeholder="you@example.com" /></div>
-        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required minlength="6" placeholder="At least 6 characters" /></div>
+        <div class="form-row">
+          <div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" required placeholder="Your full name" /></div>
+          <div class="field"><label for="username">Username</label><input id="username" name="username" required minlength="3" placeholder="Choose a username" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" required placeholder="you@example.com" /></div>
+          <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" required placeholder="+91 98765 43210" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="gender">Gender</label><select id="gender" name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></div>
+          <div class="field"><label for="birthDate">Date of birth</label><input id="birthDate" name="birthDate" type="date" required /></div>
+        </div>
+        <div class="field"><label for="address">Address</label><textarea id="address" name="address" required rows="2" placeholder="House, street or apartment"></textarea></div>
+        <div class="form-row">
+          <div class="field"><label for="city">City</label><input id="city" name="city" required placeholder="City" /></div>
+          <div class="field"><label for="state">State</label><input id="state" name="state" required placeholder="State" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="postalCode">Postal code</label><input id="postalCode" name="postalCode" required inputmode="numeric" placeholder="Postal code" /></div>
+          <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required minlength="6" placeholder="At least 6 characters" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="emergencyName">Emergency contact name</label><input id="emergencyName" name="emergencyName" required placeholder="Contact person" /></div>
+          <div class="field"><label for="emergencyPhone">Emergency contact phone</label><input id="emergencyPhone" name="emergencyPhone" type="tel" required placeholder="+91 98765 43210" /></div>
+        </div>
         <button class="primary-btn" type="submit">Create account</button>
       </form>
       <p class="auth-footer">Already registered? <a href="#login">Sign in</a></p>
@@ -106,7 +129,21 @@ function renderRegister() {
     const data = new FormData(event.currentTarget);
     const username = data.get("username").trim();
     if (state.users.some(user => user.username === username)) return toast("That username is already registered.");
-    state.users.push({ username, email: data.get("email").trim(), password: data.get("password") });
+    state.users.push({
+      username,
+      email: data.get("email").trim(),
+      password: data.get("password"),
+      fullName: data.get("fullName").trim(),
+      phone: data.get("phone").trim(),
+      gender: data.get("gender"),
+      birthDate: data.get("birthDate"),
+      address: data.get("address").trim(),
+      city: data.get("city").trim(),
+      state: data.get("state").trim(),
+      postalCode: data.get("postalCode").trim(),
+      emergencyName: data.get("emergencyName").trim(),
+      emergencyPhone: data.get("emergencyPhone").trim()
+    });
     save();
     toast("Account created. Please sign in.");
     navigate("login");
@@ -115,6 +152,31 @@ function renderRegister() {
 
 function enterDemo() {
   state.session = { username: "sheru_1" };
+  const demoIndex = state.users.findIndex(user => user.username === "sheru_1");
+  const demoUser = {
+    username: "sheru_1",
+    email: "sheru@example.com",
+    password: "demo",
+    fullName: "Sheru Sharma",
+    phone: "+91 98765 43210",
+    gender: "Prefer not to say",
+    birthDate: "1999-08-24",
+    address: "12 Lake View Road",
+    city: "Vadodara",
+    state: "Gujarat",
+    postalCode: "390001",
+    emergencyName: "Priya Sharma",
+    emergencyPhone: "+91 98765 11010"
+  };
+  if (demoIndex >= 0) {
+    state.users[demoIndex] = {
+      ...demoUser,
+      ...state.users[demoIndex],
+      emergencyName: state.users[demoIndex].emergencyName || demoUser.emergencyName,
+      emergencyPhone: state.users[demoIndex].emergencyPhone || demoUser.emergencyPhone
+    };
+  }
+  else state.users.push(demoUser);
   if (!state.pets.some(pet => pet.owner === "sheru_1")) {
     state.pets = state.pets.concat([
       { id: "demo-bruno", owner: "sheru_1", name: "Bruno", species: "Dog", breed: "Golden Retriever", age: "3", weight: "28.4", notes: "Monthly vitamin and flea care." },
@@ -142,12 +204,13 @@ function shell(content, title) {
           ${sideLink("pets", "P", "My pets")}
           ${sideLink("appointments", "A", "Appointments")}
           ${sideLink("add-pet", "+", "Add pet")}
+          ${sideLink("profile", "U", "My profile")}
         </nav>
         <div class="sidebar-bottom">
-          <div class="sidebar-account">
+          <a class="sidebar-account" href="#profile" style="text-decoration:none">
             <span class="sidebar-avatar">${escapeHtml(session.username[0].toUpperCase())}</span>
             <div><strong>${escapeHtml(session.username)}</strong><small>Pet owner</small></div>
-          </div>
+          </a>
           <button class="signout-side" type="button" onclick="logout()">Sign out</button>
         </div>
       </aside>
@@ -176,6 +239,23 @@ function currentPets() {
 
 function currentAppointments() {
   return state.appointments.filter(item => item.owner === state.session.username);
+}
+
+function currentUser() {
+  return state.users.find(user => user.username === state.session.username) || {
+    username: state.session.username,
+    email: "",
+    fullName: state.session.username,
+    phone: "",
+    gender: "",
+    birthDate: "",
+    address: "",
+    city: "",
+    state: "",
+    postalCode: "",
+    emergencyName: "",
+    emergencyPhone: ""
+  };
 }
 
 function renderDashboard() {
@@ -226,6 +306,104 @@ function appointmentsPanel(appointments) {
       return `<article class="timeline-item"><div class="date-box"><div><strong>${day}</strong>${month}</div></div><div><h4>${escapeHtml(item.pet)}</h4><p>${escapeHtml(item.service)} · ${escapeHtml(item.time)}</p><span class="status-pill">${escapeHtml(item.status)}</span></div></article>`;
     }).join("")}</div>` : `<div class="empty-state"><div><span class="empty-icon">A</span><h3>No visits scheduled</h3><p>Plan a checkup or care appointment.</p><a class="btn" href="#appointments">Book visit</a></div></div>`}
   </section>`;
+}
+
+function renderProfile() {
+  const user = currentUser();
+  const initials = (user.fullName || user.username)
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0].toUpperCase())
+    .join("");
+
+  shell(`
+    <div class="welcome-row">
+      <div><p>Account settings</p><h2>My profile</h2><p class="subtitle">Keep your personal and contact details up to date.</p></div>
+    </div>
+    <div class="profile-layout">
+      <aside class="profile-summary">
+        <div class="profile-cover"></div>
+        <div class="profile-summary-body">
+          <span class="profile-large-avatar">${escapeHtml(initials)}</span>
+          <h3>${escapeHtml(user.fullName || user.username)}</h3>
+          <p>@${escapeHtml(user.username)}</p>
+          <div class="profile-summary-meta">
+            <span><small>Email</small>${escapeHtml(user.email || "Not provided")}</span>
+            <span><small>Phone</small>${escapeHtml(user.phone || "Not provided")}</span>
+            <span><small>Location</small>${escapeHtml([user.city, user.state].filter(Boolean).join(", ") || "Not provided")}</span>
+            <span><small>Emergency contact</small>${escapeHtml(user.emergencyName || "Not provided")} · ${escapeHtml(user.emergencyPhone || "")}</span>
+          </div>
+        </div>
+      </aside>
+      <section class="page-panel">
+        <div class="page-panel-header"><h3>Personal information</h3><span class="saved-label">Owner profile</span></div>
+        <div class="page-panel-body">
+          <form class="form" id="profileForm">
+            <div class="form-row">
+              <div class="field"><label>Full name</label><input name="fullName" required value="${escapeHtml(user.fullName || "")}" /></div>
+              <div class="field"><label>Username</label><input name="username" required minlength="3" value="${escapeHtml(user.username || "")}" /></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>Email address</label><input name="email" type="email" required value="${escapeHtml(user.email || "")}" /></div>
+              <div class="field"><label>Phone number</label><input name="phone" type="tel" required value="${escapeHtml(user.phone || "")}" /></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>Gender</label><select name="gender" required>
+                ${["Female", "Male", "Non-binary", "Prefer not to say"].map(option => `<option ${user.gender === option ? "selected" : ""}>${option}</option>`).join("")}
+              </select></div>
+              <div class="field"><label>Date of birth</label><input name="birthDate" type="date" required value="${escapeHtml(user.birthDate || "")}" /></div>
+            </div>
+            <div class="field"><label>Address</label><textarea name="address" required rows="3">${escapeHtml(user.address || "")}</textarea></div>
+            <div class="form-row">
+              <div class="field"><label>City</label><input name="city" required value="${escapeHtml(user.city || "")}" /></div>
+              <div class="field"><label>State</label><input name="state" required value="${escapeHtml(user.state || "")}" /></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label>Postal code</label><input name="postalCode" required inputmode="numeric" value="${escapeHtml(user.postalCode || "")}" /></div>
+              <div class="field"><label>Emergency contact name</label><input name="emergencyName" required value="${escapeHtml(user.emergencyName || "")}" /></div>
+            </div>
+            <div class="field"><label>Emergency contact phone</label><input name="emergencyPhone" type="tel" required value="${escapeHtml(user.emergencyPhone || "")}" /></div>
+            <div style="display:flex;gap:10px"><button class="btn" type="submit">Save changes</button><a class="btn secondary" href="#dashboard">Cancel</a></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  `, "My profile");
+
+  document.querySelector("#profileForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const oldUsername = user.username;
+    const newUsername = data.get("username").trim();
+    if (newUsername !== oldUsername && state.users.some(item => item.username === newUsername)) {
+      toast("That username is already in use.");
+      return;
+    }
+
+    const updated = {
+      ...user,
+      fullName: data.get("fullName").trim(),
+      username: newUsername,
+      email: data.get("email").trim(),
+      phone: data.get("phone").trim(),
+      gender: data.get("gender"),
+      birthDate: data.get("birthDate"),
+      address: data.get("address").trim(),
+      city: data.get("city").trim(),
+      state: data.get("state").trim(),
+      postalCode: data.get("postalCode").trim(),
+      emergencyName: data.get("emergencyName").trim(),
+      emergencyPhone: data.get("emergencyPhone").trim()
+    };
+    state.users = state.users.map(item => item.username === oldUsername ? updated : item);
+    state.pets = state.pets.map(item => item.owner === oldUsername ? { ...item, owner: newUsername } : item);
+    state.appointments = state.appointments.map(item => item.owner === oldUsername ? { ...item, owner: newUsername } : item);
+    state.session = { username: newUsername };
+    save();
+    toast("Profile changes saved.");
+    route();
+  });
 }
 
 function renderPets() {
